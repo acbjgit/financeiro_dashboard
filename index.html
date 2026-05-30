@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraFinance - Painel de Controle Financeiro</title>
+    
+    <!-- Meta Tags para SEO e Acessibilidade -->
+    <meta name="description" content="AuraFinance: O seu painel de controle financeiro completo com gráficos de despesas, orçamentos, modo escuro e total privacidade com salvamento local.">
+    <meta name="keywords" content="finanças, controle financeiro, gráficos de despesas, orçamento pessoal, modo escuro, localstorage, aura finance">
+    <meta name="author" content="AuraFinance">
+    
+    <!-- Google Fonts: Outfit (para títulos) e Inter (para texto) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS Customizado -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- FontAwesome ou Lucide para Ícones (Usaremos Lucide via CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-mode"> <!-- Por padrão começa no modo escuro premium -->
+    
+    <!-- Efeitos de Fundo Decorativos (Glows) -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    
+    <div class="app-container">
+        
+        <!-- Sidebar lateral responsiva -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i data-lucide="sparkles"></i>
+                    </div>
+                    <span class="logo-text">Aura<span>Finance</span></span>
+                </div>
+                <button class="btn-close-sidebar md-hidden" id="btnCloseSidebar" aria-label="Fechar menu">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" id="navDashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#transactions-section" class="nav-item" id="navTransactions">
+                    <i data-lucide="receipt"></i>
+                    <span>Transações</span>
+                </a>
+                <a href="#analytics-section" class="nav-item" id="navAnalytics">
+                    <i data-lucide="pie-chart"></i>
+                    <span>Análises</span>
+                </a>
+                <a href="#budget-section" class="nav-item" id="navBudgets">
+                    <i data-lucide="wallet"></i>
+                    <span>Orçamentos</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="theme-toggle-box">
+                    <span class="theme-label"><i data-lucide="sun" class="sun-icon"></i> Modo Escuro</span>
+                    <label class="switch" id="themeSwitchLabel" aria-label="Alternar modo escuro">
+                        <input type="checkbox" id="themeToggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="user-profile-badge">
+                    <div class="user-avatar">
+                        <span>U</span>
+                    </div>
+                    <div class="user-details">
+                        <p class="user-name">Usuário Aura</p>
+                        <span class="user-tag">Plano Premium</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Área Principal de Conteúdo -->
+        <main class="app-main-content">
+            
+            <!-- Cabeçalho Principal -->
+            <header class="app-header">
+                <div class="header-welcome">
+                    <button class="btn-menu-toggle md-show" id="btnMenuToggle" aria-label="Abrir menu">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div>
+                        <h1 class="header-title" id="welcomeMessage">Olá, Bem-vindo!</h1>
+                        <p class="header-subtitle">Aqui está o resumo financeiro das suas contas hoje.</p>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="data-actions">
+                        <button class="btn btn-secondary btn-icon" id="btnExportData" title="Exportar Dados (JSON)">
+                            <i data-lucide="download"></i>
+                            <span>Exportar</span>
+                        </button>
+                        <button class="btn btn-secondary btn-icon" id="btnImportData" title="Importar Dados (JSON)">
+                            <i data-lucide="upload"></i>
+                            <span>Importar</span>
+                        </button>
+                        <input type="file" id="fileImportInput" accept=".json" style="display: none;">
+                    </div>
+                    
+                    <button class="btn btn-primary btn-icon" id="btnNewTransaction">
+                        <i data-lucide="plus"></i>
+                        <span>Nova Transação</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Cards de Sumário Estatístico -->
+            <section class="summary-cards-container">
+                <!-- Card 1: Saldo Geral -->
+                <div class="stats-card stats-balance">
+                    <div class="card-icon-wrapper">
+                        <i data-lucide="credit-card"></i>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Saldo Geral</span>
+                        <h2 class="card-value" id="totalBalance">R$ 0,00</h2>
+                        <span class="card-trend" id="balanceTrend">
+                            <i data-lucide="trending-up"></i>
+                            <span>Atualizado</span>
+                        </span>
+                    </div>
+                    <div class="card-glow"></div>
+                </div>
+                
+                <!-- Card 2: Receitas -->
+                <div class="stats-card stats-income">
+                    <div class="card-icon-wrapper">
+                        <i data-lucide="arrow-up-right"></i>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Receitas</span>
+                        <h2 class="card-value text-success" id="totalIncome">R$ 0,00</h2>
+                        <span class="card-trend text-success" id="incomeTrend">
+                            <span id="incomeCount">0</span> transações
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Card 3: Despesas -->
+                <div class="stats-card stats-expense">
+                    <div class="card-icon-wrapper">
+                        <i data-lucide="arrow-down-left"></i>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Despesas</span>
+                        <h2 class="card-value text-danger" id="totalExpense">R$ 0,00</h2>
+                        <span class="card-trend text-danger" id="expenseTrend">
+                            <span id="expenseCount">0</span> transações
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Card 4: Orçamento Mensal -->
+                <div class="stats-card stats-budget" id="budget-section">
+                    <div class="card-icon-wrapper">
+                        <i data-lucide="piggy-bank"></i>
+                    </div>
+                    <div class="card-info" style="width: 100%;">
+                        <div class="budget-label-row">
+                            <span class="card-label">Meta de Gastos</span>
+                            <button class="btn-edit-budget" id="btnEditBudget" title="Editar Limite">
+                                <i data-lucide="edit-3"></i>
+                            </button>
+                        </div>
+                        <h2 class="card-value" id="budgetLimitText">R$ 0,00</h2>
+                        <div class="budget-progress-container">
+                            <div class="budget-progress-bar" id="budgetProgressBar" style="width: 0%;"></div>
+                        </div>
+                        <div class="budget-status-row">
+                            <span class="budget-percent" id="budgetPercentText">0% usado</span>
+                            <span class="budget-remaining" id="budgetRemainingText">Disponível: R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de Gráficos (Analytics) -->
+            <section class="analytics-grid" id="analytics-section">
+                <!-- Gráfico de Pizza/Doughnut - Distribuição de Despesas -->
+                <div class="dashboard-panel panel-chart-doughnut">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Despesas por Categoria</h3>
+                        <div class="panel-actions">
+                            <span class="badge" id="chartCategoriesCount">0 Categorias</span>
+                        </div>
+                    </div>
+                    <div class="panel-body chart-wrapper">
+                        <div class="chart-canvas-container">
+                            <canvas id="expensesCategoryChart"></canvas>
+                        </div>
+                        <div class="custom-chart-legend" id="expensesChartLegend">
+                            <!-- Injetado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gráfico de Barras - Evolução de Entrada vs Saída -->
+                <div class="dashboard-panel panel-chart-trend">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Fluxo de Caixa Mensal</h3>
+                        <div class="panel-actions">
+                            <select class="select-field select-small" id="chartYearSelect" aria-label="Selecionar Ano">
+                                <option value="2026">2026</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="panel-body chart-wrapper">
+                        <div class="chart-canvas-container-large">
+                            <canvas id="monthlyTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de Transações -->
+            <section class="dashboard-panel transactions-panel" id="transactions-section">
+                <!-- Barra de Filtros e Busca -->
+                <div class="panel-header header-stackable">
+                    <div>
+                        <h3 class="panel-title">Histórico de Transações</h3>
+                        <p class="panel-subtitle">Gerencie suas receitas e despesas com filtros avançados</p>
+                    </div>
+                    
+                    <div class="transactions-actions">
+                        <button class="btn btn-secondary btn-icon md-show-inline" id="btnFilterToggle">
+                            <i data-lucide="filter"></i>
+                            <span>Filtros</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filtros Avançados -->
+                <div class="filters-container" id="filtersContainer">
+                    <div class="search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="filterSearch" class="input-field" placeholder="Buscar por descrição...">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <select id="filterType" class="select-field" aria-label="Filtrar por Tipo">
+                            <option value="all">Todos os tipos</option>
+                            <option value="income">Receitas (+)</option>
+                            <option value="expense">Despesas (-)</option>
+                        </select>
+                        
+                        <select id="filterCategory" class="select-field" aria-label="Filtrar por Categoria">
+                            <option value="all">Todas as categorias</option>
+                            <!-- Injetado dinamicamente -->
+                        </select>
+                        
+                        <select id="filterSort" class="select-field" aria-label="Ordenar por">
+                            <option value="date-desc">Mais recentes</option>
+                            <option value="date-asc">Mais antigas</option>
+                            <option value="amount-desc">Maior valor</option>
+                            <option value="amount-asc">Menor valor</option>
+                        </select>
+
+                        <button class="btn btn-danger btn-icon" id="btnClearFilters" title="Limpar Filtros" style="display: none;">
+                            <i data-lucide="rotate-ccw"></i>
+                            <span>Limpar</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="panel-body">
+                    <!-- Lista de Transações com Scroll Personalizado -->
+                    <div class="transactions-list-wrapper">
+                        <table class="transactions-table" id="transactionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Descrição</th>
+                                    <th>Categoria</th>
+                                    <th>Data</th>
+                                    <th class="text-right">Valor</th>
+                                    <th class="text-center">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsList">
+                                <!-- Injetado dinamicamente por JS -->
+                            </tbody>
+                        </table>
+                        
+                        <!-- Estado Vazio (Caso não existam transações) -->
+                        <div class="empty-state" id="emptyState" style="display: none;">
+                            <div class="empty-icon-wrapper">
+                                <i data-lucide="piggy-bank"></i>
+                            </div>
+                            <h4>Nenhuma transação encontrada</h4>
+                            <p>Adicione transações financeiras para começar a povoar o seu painel de controle.</p>
+                            <button class="btn btn-primary" id="btnEmptyStateAdd">
+                                <i data-lucide="plus"></i> Adicionar Transação
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== MODAIS (DIALÓGOS) ==================== -->
+    
+    <!-- Modal 1: Adicionar / Editar Transação -->
+    <div class="modal-backdrop" id="transactionModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="transactionModalTitle">Nova Transação</h3>
+                <button class="modal-btn-close" id="btnCloseTransactionModal" aria-label="Fechar modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="transactionForm" novalidate>
+                <input type="hidden" id="transactionId">
+                
+                <div class="modal-body">
+                    <!-- Tipo: Receita ou Despesa Toggle -->
+                    <div class="form-group">
+                        <label class="input-label">Tipo de Transação</label>
+                        <div class="type-toggle-group">
+                            <input type="radio" id="typeIncome" name="transactionType" value="income" checked>
+                            <label for="typeIncome" class="type-btn type-btn-income">
+                                <i data-lucide="arrow-up-right"></i>
+                                Receita
+                            </label>
+                            
+                            <input type="radio" id="typeExpense" name="transactionType" value="expense">
+                            <label for="typeExpense" class="type-btn type-btn-expense">
+                                <i data-lucide="arrow-down-left"></i>
+                                Despesa
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Descrição -->
+                    <div class="form-group">
+                        <label for="transDescription" class="input-label">Descrição</label>
+                        <input type="text" id="transDescription" class="input-field" placeholder="Ex: Salário Mensal, Supermercado..." required maxlength="50">
+                        <span class="form-error" id="errorDescription">Este campo é obrigatório.</span>
+                    </div>
+                    
+                    <!-- Valor e Data (Lado a Lado) -->
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="transAmount" class="input-label">Valor (R$)</label>
+                            <input type="number" id="transAmount" class="input-field" placeholder="0,00" step="0.01" min="0.01" required>
+                            <span class="form-error" id="errorAmount">Insira um valor maior que zero.</span>
+                        </div>
+                        
+                        <div class="form-group flex-1">
+                            <label for="transDate" class="input-label">Data</label>
+                            <input type="date" id="transDate" class="input-field" required>
+                            <span class="form-error" id="errorDate">Insira uma data válida.</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Categoria e Nova Categoria Inline -->
+                    <div class="form-group">
+                        <label for="transCategory" class="input-label">Categoria</label>
+                        <div class="category-select-wrapper">
+                            <select id="transCategory" class="select-field" required>
+                                <!-- Preenchido por JS -->
+                            </select>
+                            <button type="button" class="btn btn-secondary btn-small" id="btnAddNewCategoryToggle" title="Criar Nova Categoria">
+                                <i data-lucide="plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Campo Oculto para Nova Categoria Personalizada -->
+                    <div class="form-group" id="newCategoryGroup" style="display: none;">
+                        <label for="newCategoryName" class="input-label">Nome da Nova Categoria</label>
+                        <div class="new-category-inputs">
+                            <input type="text" id="newCategoryName" class="input-field" placeholder="Ex: Viagens, Petshop..." maxlength="25">
+                            <input type="color" id="newCategoryColor" class="color-picker-input" value="#9b5de5" title="Selecione uma cor">
+                            <button type="button" class="btn btn-primary btn-small" id="btnSaveNewCategory">
+                                Adicionar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Observação Opcional -->
+                    <div class="form-group">
+                        <label for="transNotes" class="input-label">Observações (Opcional)</label>
+                        <textarea id="transNotes" class="input-field textarea-field" placeholder="Algum detalhe adicional..." rows="2" maxlength="150"></textarea>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelTransaction">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveTransaction">Salvar Transação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal 2: Configurar Orçamento Limite -->
+    <div class="modal-backdrop" id="budgetModal">
+        <div class="modal-card modal-card-small">
+            <div class="modal-header">
+                <h3 class="modal-title">Meta de Gastos Mensal</h3>
+                <button class="modal-btn-close" id="btnCloseBudgetModal" aria-label="Fechar modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="budgetForm" novalidate>
+                <div class="modal-body">
+                    <p class="modal-desc">Defina o limite total de gastos planejados para o seu mês. Iremos avisá-lo conforme você se aproximar do limite.</p>
+                    
+                    <div class="form-group">
+                        <label for="budgetLimitInput" class="input-label">Valor Limite Mensal (R$)</label>
+                        <input type="number" id="budgetLimitInput" class="input-field" placeholder="Ex: 3000,00" step="0.01" min="0" required>
+                        <span class="form-error" id="errorBudgetLimit">Insira um valor válido.</span>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelBudget">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Definir Meta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal 3: Toast / Alerta de Sucesso (Notificação Flutuante) -->
+    <div class="toast-notification" id="toastNotification">
+        <div class="toast-icon">
+            <i data-lucide="check-circle" id="toastIcon"></i>
+        </div>
+        <div class="toast-content">
+            <p class="toast-message" id="toastMessage">Operação realizada com sucesso!</p>
+        </div>
+    </div>
+
+    <!-- ChartJS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Scripts da Aplicação -->
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
